@@ -134,8 +134,8 @@ export function SiteHeader() {
               className="flex items-center gap-2.5"
             >
               <BrandMark priority className="h-9 w-auto shrink-0" />
-              <span className="text-sm font-medium tracking-[0.18em] text-foreground">
-                GALLERYZONE
+              <span className="font-wordmark text-base tracking-[0.12em] text-foreground">
+                GalleryZone
               </span>
             </Link>
           </div>
@@ -339,8 +339,8 @@ export function SiteHeader() {
                 className="flex items-center gap-2"
               >
                 <BrandMark className="h-7 w-auto shrink-0" />
-                <span className="text-xs font-medium tracking-[0.18em] text-foreground">
-                  GALLERYZONE
+                <span className="font-wordmark text-sm tracking-[0.12em] text-foreground">
+                  GalleryZone
                 </span>
               </Link>
 
