@@ -645,23 +645,32 @@ async function requestPickup(input: { shipmentId: number; token: string }): Prom
 }
 
 // ShipRocket's webhook body carries a `current_status` string we map onto
-// our four stages. New statuses that don't match map to `in_transit` so we
-// never regress a shipment back to "pickup" by accident.
+// our four stages. Keys are normalised: whitespace runs become "_", then
+// upper case ("Out For Delivery" -> OUT_FOR_DELIVERY).
+//
+// Statuses we don't recognise, and exception statuses (RTO, NDR,
+// UNDELIVERED, LOST, DAMAGED, CANCELED, ...), deliberately have no entry:
+// stageFromWebhook returns null for them and the webhook controller leaves
+// the shipment untouched instead of telling the buyer it is "in transit".
 const STATUS_MAP: Record<string, ShiprocketStage> = {
-  "AWB ASSIGNED": "pickup",
+  AWB_ASSIGNED: "pickup",
+  PICKUP_QUEUED: "pickup",
   PICKUP_SCHEDULED: "pickup",
   PICKUP_GENERATED: "pickup",
   OUT_FOR_PICKUP: "pickup",
   PICKED_UP: "in_transit",
+  SHIPPED: "in_transit",
   IN_TRANSIT: "in_transit",
   REACHED_DESTINATION: "in_transit",
+  REACHED_AT_DESTINATION_HUB: "in_transit",
   OUT_FOR_DELIVERY: "out_for_delivery",
   DELIVERED: "delivered",
 };
 
-export function stageFromWebhook(currentStatus: string): ShiprocketStage {
-  const upper = currentStatus.replace(/\s+/g, "_").toUpperCase();
-  return STATUS_MAP[upper] ?? "in_transit";
+/** Returns null for unknown or exception statuses: "don't change the stage". */
+export function stageFromWebhook(currentStatus: string): ShiprocketStage | null {
+  const upper = currentStatus.trim().replace(/\s+/g, "_").toUpperCase();
+  return Object.hasOwn(STATUS_MAP, upper) ? STATUS_MAP[upper]! : null;
 }
 
 // ShipRocket's actual webhook verification is just a shared-secret header
