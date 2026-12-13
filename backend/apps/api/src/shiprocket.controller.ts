@@ -67,6 +67,18 @@ export class ShiprocketController {
     }
 
     const stage = stageFromWebhook(body.current_status);
+    if (stage === null) {
+      // Unknown or exception status (RTO, NDR, lost, cancelled, ...). Write
+      // nothing on any leg: no stage change, no status change, no email.
+      this.logger.warn(
+        JSON.stringify({
+          event: "shiprocket.status.unmapped",
+          order_id: body.order_id,
+          current_status: body.current_status,
+        }),
+      );
+      return { received: true, matched: true, unmapped: true };
+    }
     const patch = {
       shiprocketStage: stage,
       trackingId: body.awb_code ?? null,

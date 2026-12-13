@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { shiprocketConfigFrom } from "./shiprocket.ts";
+import { shiprocketConfigFrom, stageFromWebhook } from "./shiprocket.ts";
 
 assert.equal(shiprocketConfigFrom({}), null, "empty configuration disables booking without creating demo tracking");
 
@@ -23,5 +23,39 @@ assert.deepEqual(configured, {
   baseUrl: "https://courier.example/v1",
   pickupLocationName: "GalleryZone HQ",
 });
+
+const known: Array<[string, string]> = [
+  ["AWB Assigned", "pickup"],
+  ["AWB_ASSIGNED", "pickup"],
+  ["PICKUP QUEUED", "pickup"],
+  ["Pickup Scheduled", "pickup"],
+  ["Out For Pickup", "pickup"],
+  ["Picked Up", "in_transit"],
+  ["SHIPPED", "in_transit"],
+  ["In Transit", "in_transit"],
+  ["Reached At Destination Hub", "in_transit"],
+  ["Out For Delivery", "out_for_delivery"],
+  ["OUT_FOR_DELIVERY", "out_for_delivery"],
+  [" Delivered ", "delivered"],
+];
+for (const [status, stage] of known) {
+  assert.equal(stageFromWebhook(status), stage, `"${status}" should map to ${stage}`);
+}
+
+for (const status of [
+  "RTO INITIATED",
+  "RTO Delivered",
+  "NDR",
+  "UNDELIVERED",
+  "LOST",
+  "DAMAGED",
+  "CANCELED",
+  "something new",
+  "",
+  "constructor",
+  "__proto__",
+]) {
+  assert.equal(stageFromWebhook(status), null, `"${status}" must not map to a stage`);
+}
 
 console.log("shiprocket config check passed");
