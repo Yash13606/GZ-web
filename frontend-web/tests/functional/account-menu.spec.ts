@@ -55,6 +55,8 @@ for (const { role, path } of PORTALS) {
     const logo = page.locator('aside').getByRole('img', { name: 'GalleryZone' });
     const toggle = page.getByRole('button', { name: 'Expand sidebar' });
     await expect(toggle).toBeVisible();
+    // The rail animates to 5rem; measuring mid-way gives boxes from two different moments.
+    await expect.poll(async () => (await page.locator('aside').first().boundingBox())?.width).toBe(80);
     // Natural size at h-8 is 47x32. Squashed, it used to be about 16px wide.
     await expect.poll(async () => (await logo.boundingBox())?.width ?? 0).toBeGreaterThan(40);
     const [l, t] = [await logo.boundingBox(), await toggle.boundingBox()];

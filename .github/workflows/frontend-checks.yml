@@ -104,9 +104,9 @@ jobs:
       - run: pip install pymupdf==1.27.2.3
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      # playwright.config.ts builds the site and starts it against the fixture API.
+      # Builds the site and starts it against the fixture API.
       - name: Playwright functional
-        run: npx playwright test tests/functional --project=chromium
+        run: npm run test:functional -- --project=chromium
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
