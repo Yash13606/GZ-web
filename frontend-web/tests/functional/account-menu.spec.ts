@@ -34,6 +34,7 @@ for (const { role, path } of PORTALS) {
     await expect(page.getByRole('button', { name: 'Sign out' })).toHaveCount(1);
 
     await menu.getByRole('button', { name: 'Sign out' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Sign out' }).click();
     await page.waitForURL('**/login');
     const cookies = await page.context().cookies();
     expect(cookies.find((c) => c.name === 'gz_session')?.value ?? '').toBe('');
