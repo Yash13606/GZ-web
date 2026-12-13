@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 /// (`features/passport/passport-topics.ts`). Change both together.
 class PassportTopic {
   const PassportTopic({
+    required this.slug,
     required this.title,
     required this.summary,
     required this.icon,
@@ -17,6 +18,8 @@ class PassportTopic {
     required this.steps,
   });
 
+  /// The last part of the address, `/passport/<slug>` in both clients.
+  final String slug;
   final String title;
   final String summary;
   final IconData icon;
@@ -31,6 +34,7 @@ class PassportTopic {
 
 const passportTopics = <PassportTopic>[
   PassportTopic(
+    slug: 'identity',
     title: 'Identity',
     summary: 'A unique digital identity created for every artwork.',
     icon: LucideIcons.scan,
@@ -77,6 +81,7 @@ const passportTopics = <PassportTopic>[
     ],
   ),
   PassportTopic(
+    slug: 'certificate',
     title: 'Certificate',
     summary: 'Verified authenticity and ownership, digitally secured.',
     icon: LucideIcons.shieldCheck,
@@ -123,6 +128,7 @@ const passportTopics = <PassportTopic>[
     ],
   ),
   PassportTopic(
+    slug: 'provenance',
     title: 'Provenance',
     summary: 'A transparent record of every ownership and transfer.',
     icon: LucideIcons.fileSearch,
@@ -166,6 +172,7 @@ const passportTopics = <PassportTopic>[
     ],
   ),
   PassportTopic(
+    slug: 'legacy',
     title: 'Legacy',
     summary: 'Preserving your artwork\'s story for future generations.',
     icon: LucideIcons.fingerprintPattern,

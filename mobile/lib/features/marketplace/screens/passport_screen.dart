@@ -155,11 +155,7 @@ class PassportBody extends ConsumerWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: TextButton.icon(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const PassportTopicsScreen(),
-                ),
-              ),
+              onPressed: () => context.push(PassportTopicsScreen.path),
               icon: const Icon(LucideIcons.info, size: 14),
               label: const Text('What is a passport? Learn more'),
             ),

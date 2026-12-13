@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/adaptive.dart';
 import '../data/passport_topics.dart';
 
-/// "What is a passport?": the four topics. Pushed directly rather than routed.
+/// "What is a passport?": the four topics.
 class PassportTopicsScreen extends StatelessWidget {
   const PassportTopicsScreen({super.key});
+
+  static const path = '/passport';
 
   @override
   Widget build(BuildContext context) {
@@ -24,11 +27,8 @@ class PassportTopicsScreen extends StatelessWidget {
                   title: Text(topic.title),
                   subtitle: Text(topic.summary),
                   trailing: const Icon(LucideIcons.chevronRight, size: 18),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => PassportTopicScreen(topic: topic),
-                    ),
-                  ),
+                  onTap: () =>
+                      context.push(PassportTopicScreen.routeFor(topic)),
                 ),
               ),
           ],
@@ -41,6 +41,9 @@ class PassportTopicsScreen extends StatelessWidget {
 /// One explainer, the website's `/passport/<topic>` page.
 class PassportTopicScreen extends StatelessWidget {
   const PassportTopicScreen({super.key, required this.topic});
+
+  static String routeFor(PassportTopic topic) =>
+      '${PassportTopicsScreen.path}/${topic.slug}';
 
   final PassportTopic topic;
 
@@ -97,11 +100,7 @@ class PassportTopicScreen extends StatelessWidget {
               OutlinedButton(
                 // Replaces this page, so Back still returns to where the
                 // person started reading.
-                onPressed: () => Navigator.of(context).pushReplacement(
-                  MaterialPageRoute<void>(
-                    builder: (_) => PassportTopicScreen(topic: next),
-                  ),
-                ),
+                onPressed: () => context.pushReplacement(routeFor(next)),
                 child: Text('Next: ${next.title}'),
               ),
             ],
