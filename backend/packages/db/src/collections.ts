@@ -209,6 +209,8 @@ export const Collections = {
    * Discount is absorbed by platform_revenue; artist payouts never move.
    */
   coupons: "coupons",
+  /** Named job leases (leases.ts): one doc per background job, so a sweep runs on one process at a time. */
+  systemLeases: "systemLeases",
 } as const;
 
 // Subcollection path helpers — Firestore subcollections are addressed as
