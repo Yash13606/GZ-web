@@ -50,8 +50,6 @@ jobs:
       - name: Type-check
         run: npx next typegen && npx tsc --noEmit
       - name: Lint
-        # TODO GZ-003 make blocking
-        continue-on-error: true
         run: npm run lint
       - name: Build
         run: npm run build
@@ -59,8 +57,6 @@ jobs:
         run: npm run check
 
   smoke:
-    # Non-blocking until GZ-003 lands; then drop continue-on-error.
-    continue-on-error: true
     runs-on: ubuntu-latest
     defaults:
       run:
