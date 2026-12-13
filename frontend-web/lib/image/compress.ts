@@ -1,5 +1,11 @@
 /** Longest side in pixels, per upload kind. KYC documents are never compressed. */
 export const MAX_SIDE = { artwork: 2560, avatar: 1024 } as const;
+/** A photo within MAX_SIDE and no larger than this is uploaded untouched: re-encoding costs quality and P3 colour. */
+export const MAX_BYTES = { artwork: 4 * 1024 * 1024, avatar: 1024 * 1024 } as const;
+
+export function needsCompression(width: number, height: number, bytes: number, kind: keyof typeof MAX_SIDE) {
+  return Math.max(width, height) > MAX_SIDE[kind] || bytes > MAX_BYTES[kind];
+}
 
 /** Fits width x height inside maxSide, keeping the aspect ratio. Never upscales. */
 export function fitWithin(width: number, height: number, maxSide: number) {
@@ -8,7 +14,8 @@ export function fitWithin(width: number, height: number, maxSide: number) {
 }
 
 /**
- * Downscales and re-encodes a photo before upload. Returns the original file when it is not a
+ * Downscales and re-encodes a photo before upload. Returns the original
+ * file when it is already small enough, when it is not a
  * JPEG/PNG/WebP/HEIC, when the browser can't process it, or when the result isn't smaller.
  */
 export async function compressImage(file: File, kind: keyof typeof MAX_SIDE): Promise<File> {
@@ -21,6 +28,7 @@ export async function compressImage(file: File, kind: keyof typeof MAX_SIDE): Pr
     const img = new Image();
     img.src = url;
     await img.decode();
+    if (!heic && !needsCompression(img.naturalWidth, img.naturalHeight, file.size, kind)) return file;
     const { width, height } = fitWithin(img.naturalWidth, img.naturalHeight, MAX_SIDE[kind]);
     const canvas = document.createElement("canvas");
     canvas.width = width;
@@ -31,7 +39,10 @@ export async function compressImage(file: File, kind: keyof typeof MAX_SIDE): Pr
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.85));
     // HEIC is converted even when it grows: the upload endpoints don't accept it.
     if (!blob || (!heic && blob.size >= file.size)) return file;
-    return new File([blob], file.name, { type: blob.type, lastModified: file.lastModified });
+    // The extension must match the new type: photo.png -> photo.webp, IMG_1.heic -> IMG_1.jpg.
+    const extension = blob.type === "image/jpeg" ? "jpg" : blob.type.slice("image/".length);
+    const name = file.name.replace(/(\.[^.]*)?$/, `.${extension}`);
+    return new File([blob], name, { type: blob.type, lastModified: file.lastModified });
   } catch {
     return file;
   } finally {
