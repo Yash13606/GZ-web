@@ -18,7 +18,6 @@ on:
       - "docs/EMAIL_EVENTS.md"
       - ".github/workflows/backend-checks.yml"
   pull_request:
-    branches: [main, prod-readiness]
     paths:
       - "backend/**"
       # check:client-routes reads the web and mobile API calls too.
@@ -30,7 +29,7 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:

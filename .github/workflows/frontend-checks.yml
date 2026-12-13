@@ -12,14 +12,13 @@ on:
       - "frontend-web/**"
       - ".github/workflows/frontend-checks.yml"
   pull_request:
-    branches: [main, prod-readiness]
     paths:
       - "frontend-web/**"
       - ".github/workflows/frontend-checks.yml"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
