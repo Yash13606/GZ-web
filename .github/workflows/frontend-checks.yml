@@ -46,10 +46,9 @@ jobs:
           cache: "npm"
           cache-dependency-path: frontend-web/package-lock.json
       - run: npm ci
+      # tsc needs the generated route types, which a clean checkout lacks.
       - name: Type-check
-        # TODO GZ-003 make blocking
-        continue-on-error: true
-        run: npx tsc --noEmit
+        run: npx next typegen && npx tsc --noEmit
       - name: Lint
         # TODO GZ-003 make blocking
         continue-on-error: true
